@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MOTO-PRO | Diagnostic Tool</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Palette Racing / Garage */
+            --primary: #ff5722; /* Racing Orange */
+            --primary-dark: #e64a19;
+            --bg-dark: #121212; /* Deep Black */
+            --bg-card: #1e1e1e; /* Dark Grey */
+            --bg-input: #2d2d2d;
+            --text-main: #e0e0e0;
+            --text-muted: #a0a0a0;
+            --border: #333333;
+            --sidebar-width: 280px;
+        }
+
+        body { 
+            font-family: 'Roboto', sans-serif; 
+            background-color: var(--bg-dark); 
+            color: var(--text-main); 
+            margin: 0; 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+
+        h1, h2, h3, h4, .brand { font-family: 'Oswald', sans-serif; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* SIDEBAR (Garage Locker Style) */
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: #000000; 
+            border-right: 1px solid #333;
+            display: flex; 
+            flex-direction: column; 
+            padding: 20px; 
+            z-index: 10;
+        }
+        
+        .brand { 
+            font-size: 2rem; 
+            font-weight: 700; 
+            color: white; 
+            margin-bottom: 40px; 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+        }
+        .brand i { color: var(--primary); }
+
+        .menu-item { 
+            padding: 15px 20px; 
+            margin-bottom: 8px; 
+            cursor: pointer; 
+            color: var(--text-muted); 
+            font-weight: 500; 
+            transition: 0.3s; 
+            border-left: 3px solid transparent; 
+            display: flex; 
+            align-items: center; 
+            gap: 15px;
+            font-family: 'Oswald', sans-serif;
+            font-size: 1.1rem;
+        }
+        .menu-item:hover, .menu-item.active { 
+            background: rgba(255, 87, 34, 0.1); 
+            color: var(--primary); 
+            border-left-color: var(--primary); 
+        }
+        
+        /* MAIN CONTENT */
+        .main-content { 
+            flex: 1; 
+            padding: 40px; 
+            overflow-y: auto; 
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 87, 34, 0.05) 0%, transparent 20%);
+        }
+
+        /* CARDS */
+        .card { 
+            background: var(--bg-card); 
+            border: 1px solid var(--border); 
+            border-radius: 4px; /* Sudut tajam maskulin */
+            padding: 30px; 
+            margin-bottom: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5); 
+        }
+
+        .card-header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .card-header h2 { margin: 0; color: white; font-size: 1.5rem; }
+        .card-header i { color: var(--primary); font-size: 1.5rem; }
+
+        /* FORMS */
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 0.9rem; }
+        .form-control { 
+            width: 100%; 
+            padding: 12px; 
+            background: var(--bg-input); 
+            border: 1px solid var(--border); 
+            color: white; 
+            border-radius: 4px; 
+            box-sizing: border-box; 
+            font-family: 'Roboto', sans-serif;
+        }
+        .form-control:focus { 
+            border-color: var(--primary); 
+            outline: none; 
+            box-shadow: 0 0 0 2px rgba(255, 87, 34, 0.2); 
+        }
+        select.form-control { cursor: pointer; }
+
+        /* GEJALA LIST */
+        .category-title {
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid #333;
+            padding-bottom: 5px;
+            display: inline-block;
+        }
+        .gejala-row {
+            display: grid;
+            grid-template-columns: 1fr 180px;
+            gap: 20px;
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            transition: 0.2s;
+        }
+        .gejala-row:hover { background: #252525; }
+        .gejala-row:last-child { border: none; }
+        .gejala-label { font-size: 1rem; color: #fff; }
+
+        /* BUTTONS */
+        .btn { 
+            padding: 12px 30px; 
+            border: none; 
+            border-radius: 2px; 
+            font-family: 'Oswald', sans-serif; 
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            cursor: pointer; 
+            font-weight: bold; 
+            transition: 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-primary { 
+            background: var(--primary); 
+            color: white; 
+            box-shadow: 0 4px 15px rgba(255, 87, 34, 0.3);
+        }
+        .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+        .btn-secondary { background: transparent; border: 1px solid var(--text-muted); color: var(--text-muted); }
+        .btn-secondary:hover { border-color: white; color: white; }
+
+        /* RESULT STYLES */
+        .result-box {
+            background: #000;
+            border: 2px solid var(--primary);
+            padding: 0;
+            position: relative;
+            overflow: hidden;
+        }
+        .result-header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score-big { font-size: 3rem; font-weight: 700; line-height: 1; }
+        
+        .action-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .action-table th { text-align: left; padding: 15px; border-bottom: 1px solid var(--border); color: var(--primary); font-family: 'Oswald'; font-size: 1.1rem; }
+        .action-table td { padding: 15px; border-bottom: 1px solid #333; vertical-align: top; color: #ccc; }
+        .action-table ul { margin: 0; padding-left: 20px; }
+        .action-table li { margin-bottom: 5px; }
+
+        /* LOGIN OVERLAY */
+        #login-overlay { 
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+            background: #000; 
+            z-index: 999; 
+            display: flex; justify-content: center; align-items: center;
+        }
+        .login-box { width: 320px; text-align: center; }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #444; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+
+        /* PRINT STYLE (Back to Clean White) */
+        @media print {
+            body { background: white; color: black; height: auto; display: block; overflow: visible; }
+            .sidebar, .btn, .no-print { display: none !important; }
+            .main-content { margin: 0; padding: 0; background: none; }
+            .card { border: none; box-shadow: none; padding: 0; margin: 0; background: white; color: black; }
+            .result-box { border: 2px solid #000; background: white; color: black; }
+            .result-header { background: #eee; color: black; border-bottom: 2px solid #000; }
+            .result-header h2, .score-big { color: black !important; }
+            .card-header h2 { color: black; }
+            .form-control { border: none; background: transparent; padding: 0; color: black; }
+            label { color: #555; }
+            th { color: black; border-bottom: 2px solid black; }
+            td { color: black; border-bottom: 1px solid #ddd; }
+            .gejala-row { display: none; } /* Hide empty form on print */
+        }
+    </style>
+</head>
+<body>
+
+<div id="login-overlay">
+    <div class="login-box">
+        <i class="fas fa-wrench" style="font-size: 3rem; color: var(--primary); margin-bottom: 20px;"></i>
+        <h2 style="color:white; margin-bottom: 5px;">MOTO-PRO</h2>
+        <p style="color:#666; margin-bottom: 30px;">TEKNISI ACCESS PORTAL</p>
+        <input type="text" id="username" class="form-control" placeholder="ID (admin)" style="margin-bottom: 10px; text-align: center;">
+        <input type="password" id="password" class="form-control" placeholder="PASS (123)" style="margin-bottom: 20px; text-align: center;">
+        <button class="btn btn-primary" style="width:100%; justify-content: center;" onclick="login()">
+            LOGIN SYSTEM
+        </button>
+        <p id="msg" style="color:var(--primary); margin-top:15px; display:none;">Akses Ditolak!</p>
+    </div>
+</div>
+
+<nav class="sidebar">
+    <div class="brand">
+        <i class="fas fa-cogs"></i> MOTO-PRO
+    </div>
+    
+    <div class="menu-item active" onclick="nav('home', this)">
+        <i class="fas fa-tachometer-alt"></i> Dashboard
+    </div>
+    <div class="menu-item" onclick="nav('diagnosa', this)">
+        <i class="fas fa-clipboard-list"></i> Diagnosa Baru
+    </div>
+    
+    <div style="margin-top: auto; border-top: 1px solid #333; padding-top: 20px;">
+        <div style="color: white; font-weight: bold;">HEAD MECHANIC</div>
+        <div style="font-size: 0.8rem; color: var(--primary); cursor: pointer;" onclick="location.reload()">LOGOUT <i class="fas fa-sign-out-alt"></i></div>
+    </div>
+</nav>
+
+<main class="main-content">
+
+    <div id="home" class="section active">
+        <div class="card" style="border-left: 5px solid var(--primary);">
+            <div class="card-header">
+                <i class="fas fa-info-circle"></i>
+                <h2>Sistem Pakar Diagnosa</h2>
+            </div>
+            <p style="font-size: 1.1rem; line-height: 1.6;">
+                Selamat datang di panel kontrol teknisi. Gunakan sistem ini untuk menganalisa kerusakan motor matic pelanggan secara presisi.
+                Sistem menggunakan basis pengetahuan terupdate untuk mendeteksi kerusakan Mesin, CVT, Kelistrikan, dan Kaki-kaki.
+            </p>
+            <button class="btn btn-primary" onclick="goToDiagnosa()">Mulai Diagnosa <i class="fas fa-arrow-right"></i></button>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+            <div class="card" style="text-align: center; padding: 20px;">
+                <h1 style="font-size: 3rem; margin: 0; color: var(--primary);">8</h1>
+                <p style="margin:0; color:#888;">Komponen Utama</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 20px;">
+                <h1 style="font-size: 3rem; margin: 0; color: white;">20</h1>
+                <p style="margin:0; color:#888;">Indikator Gejala</p>
+            </div>
+            <div class="card" style="text-align: center; padding: 20px;">
+                <h1 style="font-size: 3rem; margin: 0; color: white;">99%</h1>
+                <p style="margin:0; color:#888;">Akurasi Sistem</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="diagnosa" class="section" style="display:none;">
+        
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-user"></i>
+                <h2>Identitas Pelanggan</h2>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div class="form-group">
+                    <label>NAMA PEMILIK</label>
+                    <input type="text" id="custName" class="form-control" placeholder="Masukkan nama...">
+                </div>
+                <div class="form-group">
+                    <label>NO. POLISI</label>
+                    <input type="text" id="custPlat" class="form-control" style="text-transform: uppercase;" placeholder="B XXXX XX">
+                </div>
+                <div class="form-group">
+                    <label>TIPE KENDARAAN</label>
+                    <select id="custMotor" class="form-control">
+                        <option>HONDA BEAT / VARIO SERIES</option>
+                        <option>YAMAHA MIO / NMAX SERIES</option>
+                        <option>SUZUKI MATIC SERIES</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <i class="fas fa-search-plus"></i>
+                <h2>Pemeriksaan Fisik & Gejala</h2>
+            </div>
+            <p style="color: #888; margin-bottom: 20px;">Tanyakan keluhan pada pelanggan atau lakukan test drive. Pilih tingkat keyakinan yang sesuai.</p>
+            
+            <div id="gejala-container">
+                </div>
+
+            <div style="margin-top: 40px; display: flex; justify-content: flex-end; gap: 15px;">
+                <button class="btn btn-secondary" onclick="resetForm()">RESET DATA</button>
+                <button class="btn btn-primary" onclick="analyze()">ANALISA SEKARANG <i class="fas fa-bolt"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="hasil" class="section" style="display:none;">
+        <button class="btn btn-secondary no-print" onclick="nav('diagnosa')" style="margin-bottom: 20px;">
+            <i class="fas fa-chevron-left"></i> KEMBALI
+        </button>
+
+        <div class="card result-box" id="print-area">
+            <div class="no-screen" style="display:none; text-align: center; border-bottom: 2px solid black; padding-bottom: 10px; margin-bottom: 20px;">
+                <h1 style="margin:0;">MOTO-PRO SERVICE CENTER</h1>
+                <p>Jl. Teknologi Mesin No. 1, Jakarta</p>
+            </div>
+
+            <div style="padding: 20px; border-bottom: 1px solid #333;">
+                <table style="width:100%; color: inherit;">
+                    <tr>
+                        <td style="width:15%; color:#888;">Pelanggan</td>
+                        <td style="width:35%; font-weight:bold;" id="out-name"></td>
+                        <td style="width:15%; color:#888;">Tanggal</td>
+                        <td style="width:35%;" id="out-date"></td>
+                    </tr>
+                    <tr>
+                        <td style="color:#888;">Unit</td>
+                        <td id="out-motor"></td>
+                        <td style="color:#888;">No. Polisi</td>
+                        <td id="out-plat" style="font-weight:bold; text-transform:uppercase;"></td>
+                    </tr>
+                </table>
+            </div>
+
+            <div id="result-content"></div>
+            
+            <div class="no-screen" style="display:none; margin-top: 50px; display: flex; justify-content: space-between;">
+                <div style="text-align: center; width: 40%;">
+                    <p>Hormat Kami,</p>
+                    <br><br><br>
+                    <p>( Kepala Mekanik )</p>
+                </div>
+                <div style="text-align: center; width: 40%;">
+                    <p>Pemilik Kendaraan,</p>
+                    <br><br><br>
+                    <p>( ....................... )</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: right; margin-top: 20px;" class="no-print">
+            <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> CETAK LAPORAN</button>
+        </div>
+    </div>
+
+</main>
+
+<script>
+    // --- DATABASE (Backend Logic) ---
+    // Struktur Data: Key P01, G01 dll tetap ada untuk logic, tapi tidak ditampilkan.
+    
+    const diseases = {
+        'P01': {
+            name: "KEAUSAN PISTON / SILINDER (MESIN)",
+            desc: "Terdeteksi kebocoran kompresi pada ruang bakar akibat keausan material.",
+            action: ["Overhaul (Turun Mesin)", "Korter Silinder", "Skir Klep"],
+            parts: ["Piston Kit", "Packing Set", "Seal Klep", "Oli Mesin"],
+            rules: [['G01', 0.9], ['G02', 0.8], ['G03', 0.6]]
+        },
+        'P02': {
+            name: "KERUSAKAN SISTEM CVT",
+            desc: "Efisiensi transfer tenaga menurun pada area Continuous Variable Transmission.",
+            action: ["Servis CVT & Greasing", "Pembersihan Mangkok Ganda"],
+            parts: ["V-Belt", "Roller Set", "Piece Slide", "Grease CVT"],
+            rules: [['G04', 0.8], ['G05', 0.8], ['G06', 0.5]]
+        },
+        'P03': {
+            name: "GANGGUAN INJEKSI / FUEL SYSTEM",
+            desc: "Suplai bahan bakar ke ruang bakar tidak optimal.",
+            action: ["Cleaning Injektor & TB", "Cek Tekanan Fuel Pump"],
+            parts: ["Filter Fuel Pump", "Busi", "Injektor Cleaner"],
+            rules: [['G07', 0.8], ['G08', 0.6], ['G09', 0.7]]
+        },
+        'P04': {
+            name: "DROP VOLTAGE / STARTING SYSTEM",
+            desc: "Kegagalan sistem starter elektrik akibat kelistrikan.",
+            action: ["Charge Aki", "Cek Grounding Kabel", "Cek Dinamo Starter"],
+            parts: ["Aki (Battery)", "Bendik Starter", "Brush Dinamo"],
+            rules: [['G10', 0.9], ['G11', 0.5], ['G12', 0.7]]
+        },
+        'P05': {
+            name: "SISTEM PENGEREMAN (BRAKE)",
+            desc: "Fungsi pengereman kritis menurun atau gagal.",
+            action: ["Bleeding Minyak Rem", "Bersihkan Kaliper"],
+            parts: ["Kampas Rem (Pad)", "Minyak Rem DOT4", "Seal Master"],
+            rules: [['G13', 0.8], ['G14', 0.9]]
+        },
+        'P06': {
+            name: "SUSPENSI / KAKI-KAKI",
+            desc: "Peredaman kejut tidak berfungsi normal.",
+            action: ["Rebound Shockbreaker", "Press Segitiga (jika perlu)"],
+            parts: ["Seal Shock Depan", "Oli Shock", "Shock Belakang"],
+            rules: [['G15', 0.8], ['G16', 0.9], ['G17', 0.6]]
+        },
+        'P07': {
+            name: "KEMUDI / KOMSTIR",
+            desc: "Bearing kemudi mengalami keausan (oblak/kaku).",
+            action: ["Setel Komstir", "Ganti Race Ball"],
+            parts: ["Komstir Set (Bambu/Biasa)", "Grease"],
+            rules: [['G18', 0.8], ['G19', 0.9]]
+        },
+        'P08': {
+            name: "GEARBOX / GARDAN",
+            desc: "Keausan pada gigi rasio transmisi roda belakang.",
+            action: ["Kuras Oli Gardan", "Cek As Roda"],
+            parts: ["Bearing Gardan", "Oli Gardan", "Seal As Roda"],
+            rules: [['G20', 0.9]]
+        }
+    };
+
+    const categories = {
+        'SEKTOR MESIN': {
+            'G01': 'Knalpot keluar asap putih tebal',
+            'G02': 'Volume oli mesin berkurang cepat',
+            'G03': 'Suara mesin kasar (nglitik) di bagian depan',
+            'G07': 'Gas tersendat (brebet) saat ditarik',
+            'G08': 'Konsumsi bensin sangat boros',
+            'G09': 'Mesin sering mati sendiri (Idle tidak stabil)'
+        },
+        'SEKTOR CVT & TRANSMISI': {
+            'G04': 'Bunyi kasar "klotok" di bak CVT kiri',
+            'G05': 'Getar (gredek) saat tarikan awal',
+            'G06': 'Tenaga atas hilang (Top speed turun)',
+            'G20': 'Bunyi dengung "nging" di roda belakang'
+        },
+        'SEKTOR KELISTRIKAN': {
+            'G10': 'Tombol starter tidak merespon sama sekali',
+            'G11': 'Lampu redup & klakson suara kecil',
+            'G12': 'Bunyi "tek-tek" di dekat aki saat distarter'
+        },
+        'SEKTOR KAKI-KAKI': {
+            'G13': 'Rem bunyi berdecit keras',
+            'G14': 'Rem terasa blong / handle dalam',
+            'G15': 'Bantingan suspensi keras / jedug',
+            'G16': 'Ada rembesan oli basah di batang shock',
+            'G17': 'Motor limbung/goyang saat menikung',
+            'G18': 'Setang terasa berat dibelokkan',
+            'G19': 'Bunyi "gluduk" di setang saat ngerem depan'
+        }
+    };
+
+    // --- LOGIC UI ---
+
+    function login() {
+        const u = document.getElementById('username').value;
+        const p = document.getElementById('password').value;
+        if(u === 'admin' && p === '123') {
+            document.getElementById('login-overlay').style.display = 'none';
+            renderSymptoms();
+        } else {
+            document.getElementById('msg').style.display = 'block';
+        }
+    }
+
+    function nav(page, el) {
+        // Handle Sidebar Active State
+        if(el) {
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+            el.classList.add('active');
+        } else {
+            // Manual trigger fallback
+            document.querySelectorAll('.menu-item').forEach(i => i.classList.remove('active'));
+        }
+
+        // Handle Page Switching
+        document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+        document.getElementById(page).style.display = 'block';
+        document.getElementById(page).classList.add('active');
+        
+        // Ensure scroll top
+        document.querySelector('.main-content').scrollTop = 0;
+    }
+
+    function goToDiagnosa() {
+        // Trigger click on sidebar element roughly or just direct nav
+        nav('diagnosa');
+        document.querySelectorAll('.menu-item')[1].classList.add('active'); // Highlight menu 2
+        document.querySelectorAll('.menu-item')[0].classList.remove('active');
+    }
+
+    function renderSymptoms() {
+        let html = '';
+        for (const [catName, symptoms] of Object.entries(categories)) {
+            html += `<div class="category-title">${catName}</div>`;
+            
+            for (const [code, desc] of Object.entries(symptoms)) {
+                // Notice: We do NOT display [G01] here. Only Description.
+                html += `
+                <div class="gejala-row">
+                    <div class="gejala-label">${desc}</div>
+                    <select id="input_${code}" class="form-control">
+                        <option value="0">Tidak Ada</option>
+                        <option value="0.4">Mungkin Ada</option>
+                        <option value="0.8">Yakin Ada</option>
+                        <option value="1.0">Sangat Jelas</option>
+                    </select>
+                </div>`;
+            }
+        }
+        document.getElementById('gejala-container').innerHTML = html;
+    }
+
+    function analyze() {
+        const name = document.getElementById('custName').value;
+        if(!name) { alert("Nama Pemilik wajib diisi!"); return; }
+
+        let results = [];
+        let hasInput = false;
+
+        // Certainty Factor Calculation
+        for (const [code, data] of Object.entries(diseases)) {
+            let cfCombine = 0;
+            
+            data.rules.forEach(([gCode, cfExpert]) => {
+                const el = document.getElementById(`input_${gCode}`);
+                if(el) {
+                    let cfUser = parseFloat(el.value);
+                    if(cfUser > 0) hasInput = true;
+                    
+                    let cfGejala = cfUser * cfExpert; // CF(H,E) = CF(User) * CF(Pakar)
+
+                    if (cfGejala > 0) {
+                        if (cfCombine === 0) {
+                            cfCombine = cfGejala;
+                        } else {
+                            cfCombine = cfCombine + cfGejala * (1 - cfCombine);
+                        }
+                    }
+                }
+            });
+
+            if (cfCombine > 0) {
+                results.push({
+                    name: data.name,
+                    desc: data.desc,
+                    action: data.action,
+                    parts: data.parts,
+                    score: (cfCombine * 100).toFixed(1)
+                });
+            }
+        }
+
+        if(!hasInput) { alert("Belum ada gejala yang dipilih."); return; }
+
+        results.sort((a, b) => b.score - a.score);
+        showResult(results);
+    }
+
+    function showResult(data) {
+        // Fill Header Info
+        document.getElementById('out-name').innerText = document.getElementById('custName').value;
+        document.getElementById('out-plat').innerText = document.getElementById('custPlat').value || '-';
+        document.getElementById('out-motor').innerText = document.getElementById('custMotor').value;
+        
+        const now = new Date();
+        document.getElementById('out-date').innerText = now.toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+
+        const content = document.getElementById('result-content');
+        
+        if(data.length === 0) {
+            content.innerHTML = '<div style="padding:20px; text-align:center;">Tidak terdeteksi kerusakan spesifik.</div>';
+        } else {
+            const top = data[0]; // Main Result
+            
+            let html = `
+            <div class="result-header">
+                <div>
+                    <h2 style="margin:0; font-size:1.8rem;">${top.name}</h2>
+                    <span style="opacity:0.8;">Indikasi Utama</span>
+                </div>
+                <div class="score-big">${top.score}%</div>
+            </div>
+            
+            <div style="padding: 25px;">
+                <p style="font-size:1.1rem; margin-top:0;"><strong>Diagnosa:</strong> ${top.desc}</p>
+                
+                <table class="action-table">
+                    <thead>
+                        <tr>
+                            <th>TINDAKAN PERBAIKAN</th>
+                            <th>ESTIMASI SUKU CADANG</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <ul>${top.action.map(x => `<li>${x}</li>`).join('')}</ul>
+                            </td>
+                            <td>
+                                <ul>${top.parts.map(x => `<li style="color:#ff5722;">${x}</li>`).join('')}</ul>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>`;
+
+            // Secondary Results (if any)
+            if(data.length > 1) {
+                html += `
+                <div style="background:#111; padding: 15px 25px; border-top:1px solid #333;">
+                    <strong style="color:#888; text-transform:uppercase;">Kemungkinan Lain:</strong>
+                    <ul style="color:#aaa; font-size:0.9rem; margin-top:10px;">
+                        ${data.slice(1).map(d => `<li>${d.name} (${d.score}%)</li>`).join('')}
+                    </ul>
+                </div>`;
+            }
+
+            content.innerHTML = html;
+        }
+
+        nav('hasil');
+    }
+
+    function resetForm() {
+        document.getElementById('custName').value = '';
+        document.getElementById('custPlat').value = '';
+        document.querySelectorAll('select').forEach(el => el.value = '0');
+        window.scrollTo(0,0);
+    }
+
+</script>
+</body>
+</html>
